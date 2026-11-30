@@ -1,0 +1,110 @@
+package com.github.livingdesease.dompetdeadline.view;
+
+import com.github.livingdesease.dompetdeadline.model.Tugas;
+import com.github.livingdesease.dompetdeadline.service.AppContext;
+
+import javax.swing.JOptionPane;
+import javax.swing.SwingWorker;
+import javax.swing.Timer;
+import java.awt.AWTException;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.SystemTray;
+import java.awt.TrayIcon;
+import java.awt.Window;
+import java.awt.image.BufferedImage;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/** Pemeriksa tenggat berkala dengan notifikasi system tray (fallback dialog). */
+public class DeadlineNotifier {
+
+    private static final DateTimeFormatter FORMAT_TENGGAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+    private final AppContext context;
+    private final Window owner;
+    private final Set<Integer> sudahDiberitahu = new HashSet<>();
+
+    private TrayIcon trayIcon;
+    private Timer timer;
+
+    public DeadlineNotifier(AppContext context, Window owner) {
+        this.context = context;
+        this.owner = owner;
+    }
+
+    public void start() {
+        timer = new Timer(60000, e -> periksa());
+        timer.setInitialDelay(3000);
+        timer.setCoalesce(true);
+        timer.start();
+    }
+
+    private void periksa() {
+        Holder<List<Tugas>> hasil = new Holder<>();
+        SwingWorker<Void, Void> worker = new SwingWorker<>() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                hasil.nilai = context.getDompetService().tugasMendesak(LocalDateTime.now());
+                return null;
+            }
+        };
+        UiUtils.jalankan(owner, worker, "memeriksa tenggat tugas", () -> {
+            if (hasil.nilai == null) {
+                return;
+            }
+            for (Tugas tugas : hasil.nilai) {
+                if (sudahDiberitahu.contains(tugas.getId())) {
+                    continue;
+                }
+                sudahDiberitahu.add(tugas.getId());
+                String tenggat = tugas.getTenggat() == null
+                        ? "-" : tugas.getTenggat().format(FORMAT_TENGGAT);
+                kirimPesan("Tugas \"" + tugas.getJudul() + "\" memiliki tenggat " + tenggat + ".");
+            }
+        });
+    }
+
+    private void kirimPesan(String pesan) {
+        if (SystemTray.isSupported()) {
+            try {
+                SystemTray tray = SystemTray.getSystemTray();
+                if (trayIcon == null) {
+                    trayIcon = new TrayIcon(buatGambar(), "Dompet Deadline");
+                    trayIcon.setImageAutoSize(true);
+                    tray.add(trayIcon);
+                }
+                trayIcon.displayMessage("Tugas mendesak", pesan, TrayIcon.MessageType.WARNING);
+                return;
+            } catch (AWTException | RuntimeException e) {
+                // Fallback ke dialog bila tray tidak bisa dipakai.
+            }
+        }
+        JOptionPane.showMessageDialog(owner, pesan, "Tugas mendesak", JOptionPane.WARNING_MESSAGE);
+    }
+
+    private static BufferedImage buatGambar() {
+        BufferedImage gambar = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = gambar.createGraphics();
+        try {
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(new Color(220, 53, 69));
+            g.fillRoundRect(0, 0, 16, 16, 5, 5);
+            g.setColor(Color.WHITE);
+            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
+            g.drawString("!", 5, 12);
+        } finally {
+            g.dispose();
+        }
+        return gambar;
+    }
+
+    private static class Holder<T> {
+        private T nilai;
+    }
+}
