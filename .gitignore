@@ -1,0 +1,14 @@
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.log
