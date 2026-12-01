@@ -2,6 +2,17 @@
 
 Aplikasi desktop untuk mengelola **keuangan** dan **tenggat tugas kuliah** dalam satu tempat. Setiap pengeluaran bisa dihubungkan ke tugas tertentu, sehingga biaya sebenarnya dari tiap tugas bisa dilihat dengan jelas.
 
+## Tampilan Aplikasi
+
+| Dashboard | Transaksi |
+|:---:|:---:|
+| <img src="images/dashboard.png" width="420"> | <img src="images/transaksi.png" width="420"> |
+
+| Tugas | Kategori |
+|:---:|:---:|
+| <img src="images/tugas.png" width="420"> | <img src="images/kategori.png" width="420"> |
+
+<p align="center"><img src="images/pengaturan.png" width="420"></p>
 ## Masalah yang diselesaikan
 
 Mahasiswa sering kehabisan dua hal sekaligus di akhir bulan: uang dan waktu. Catatan keuangan dan daftar tugas biasanya berada di tempat berbeda, jadi biaya yang dipakai untuk mengerjakan sebuah tugas tidak terlihat. Dompet Deadline menggabungkan keduanya.
