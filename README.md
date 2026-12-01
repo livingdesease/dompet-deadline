@@ -83,61 +83,124 @@ Aturan arsitektur yang dipakai:
 
 Hubungan `transaksi.tugas_id → tugas.id` wajib dipertahankan.
 
-## Cara menjalankan
+## Cara Menjalankan
 
-### Kalau belum install Maven
+### Persyaratan
 
-Project ini sudah menyertakan **Maven Wrapper**, jadi Maven tidak perlu diinstall. Yang dibutuhkan hanya JDK 17 atau lebih baru.
+- JDK 17 atau lebih baru.
+- Git (jika mengunduh project melalui repository).
+- Koneksi internet untuk mengunduh Maven Wrapper dan dependency saat pertama kali build.
 
-1. Pastikan `JAVA_HOME` menunjuk ke folder JDK, misalnya:
+### 1. Jika Maven Belum Terinstal
 
-   ```powershell
-   setx JAVA_HOME "C:\Program Files\Java\jdk-17"
-   ```
+Project ini sudah menyertakan **Maven Wrapper**, sehingga kamu tidak perlu menginstal Maven secara manual.
 
-   Sesuaikan dengan path JDK di komputermu. Tutup dan buka lagi terminal setelah `setx`.
+**Langkah 1 — Atur JAVA_HOME**
 
-2. Jalankan dari folder project:
+Pastikan variabel lingkungan `JAVA_HOME` menunjuk ke folder instalasi JDK.
 
-   ```powershell
-   .\mvnw.cmd clean test package
-   ```
+Contoh untuk Windows:
 
-   Saat pertama kali dijalankan, wrapper akan mengunduh Maven 3.9.9 ke `~/.m2/wrapper`. Butuh koneksi internet hanya saat itu saja.
+```powershell
+setx JAVA_HOME "C:\Program Files\Java\jdk-17"
+```
 
-3. Jalankan aplikasi:
+Sesuaikan path tersebut dengan lokasi JDK di komputermu. Tutup dan buka kembali terminal setelah menjalankan perintah `setx`.
 
-   ```powershell
-   java -jar target\dompet-deadline-1.0.0.jar
-   ```
+Verifikasi instalasi Java:
 
-### Kalau Maven sudah terinstall
+```powershell
+java -version
+javac -version
+```
 
-```bash
+**Langkah 2 — Clone repository**
+
+```powershell
 git clone https://github.com/livingdesease/dompet-deadline.git
 cd dompet-deadline
-mvn clean test
-mvn package
+```
+
+**Langkah 3 — Build project**
+
+Jalankan perintah berikut dari folder project:
+
+```powershell
+.\mvnw.cmd clean test package
+```
+
+Pada penggunaan pertama, Maven Wrapper akan mengunduh Maven 3.9.9 ke direktori `~/.m2/wrapper`. Maven juga akan mengunduh dependency yang diperlukan project.
+
+Jika proses berhasil, akan muncul pesan `BUILD SUCCESS`.
+
+**Langkah 4 — Jalankan aplikasi**
+
+```powershell
 java -jar target/dompet-deadline-1.0.0.jar
 ```
 
-### Dari JAR rilis
+### 2. Jika Maven Sudah Terinstal
 
-Unduh JAR dari halaman **Releases**, lalu jalankan:
+Clone repository dan masuk ke folder project:
 
-```bash
+```powershell
+git clone https://github.com/livingdesease/dompet-deadline.git
+cd dompet-deadline
+```
+
+Jalankan pengujian:
+
+```powershell
+mvn clean test
+```
+
+Build aplikasi:
+
+```powershell
+mvn package
+```
+
+Jalankan aplikasi:
+
+```powershell
+java -jar target/dompet-deadline-1.0.0.jar
+```
+
+### 3. Menjalankan dari JAR Rilis
+
+Jika sudah tersedia file JAR pada halaman **Releases**, unduh file tersebut dan jalankan:
+
+```powershell
 java -jar dompet-deadline-1.0.0.jar
 ```
 
-File database akan dibuat otomatis di:
+### Lokasi Database
 
-- Windows: `C:\Users\<user>\.dompet-deadline\dompet-deadline.db`
-- macOS/Linux: `~/.dompet-deadline/dompet-deadline.db`
+File database akan dibuat secara otomatis di:
+
+- **Windows:** `C:\Users\<user>\.dompet-deadline\dompet-deadline.db`
+- **macOS/Linux:** `~/.dompet-deadline/dompet-deadline.db`
 
 ## Pengujian
 
-```bash
+Project ini menyediakan unit test untuk memeriksa fungsi-fungsi utama aplikasi.
+
+Untuk menjalankan seluruh unit test menggunakan Maven Wrapper:
+
+```powershell
+.\mvnw.cmd test
+```
+
+Jika Maven sudah terinstal, gunakan:
+
+```powershell
 mvn test
 ```
 
-Unit test mencakup perhitungan sisa uang, total biaya tugas aktif, deteksi tugas mendesak, rekap biaya per tugas, dan pengelompokan pengeluaran per kategori.
+Unit test mencakup:
+
+- Perhitungan sisa uang.
+- Total biaya tugas aktif.
+- Deteksi tugas mendesak.
+- Rekap biaya per tugas.
+- Pengelompokan pengeluaran berdasarkan kategori.
