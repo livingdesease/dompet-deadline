@@ -33,8 +33,6 @@ Mahasiswa sering kehabisan dua hal sekaligus di akhir bulan: uang dan waktu. Cat
 
 ## Gaya tampilan
 
-GUI memakai gaya **minimalist imut** dengan palet ungu dari screenshot referensi:
-
 | Warna | Hex | Pemakaian |
 | --- | --- | --- |
 | Ungu hitam | `#100D1A` | Sidebar dan bayangan |
@@ -46,7 +44,7 @@ GUI memakai gaya **minimalist imut** dengan palet ungu dari screenshot referensi
 | Lavender | `#F4F0FA` | Latar dan permukaan kartu |
 | Abu ungu | `#A69BB8` | Teks sekunder |
 
-Strukturnya mengikuti dashboard referensi: **sidebar navigasi kiri**, **header sapaan dengan tanggal**, kartu statistik, grafik, kalender, dan daftar tenggat. Estetikanya mengikuti project **santuary**: kartu dengan sudut membulat besar dan bayangan lembut, bukan garis tebal. **Nunito** dipakai untuk judul dan angka, sedangkan **Nunito Sans** untuk teks antarmuka. Keduanya dibundling di `src/main/resources/fonts` bersama lisensi OFL, jadi tampilannya tetap sama tanpa perlu install font. Ikon digambar langsung dengan Java2D supaya tidak berubah menjadi kotak seperti glyph emoji yang tidak tersedia. Navigasi memakai `CardLayout`, bukan tab.
+Strukturnya mengikuti dashboard referensi: **sidebar navigasi kiri**, **header sapaan dengan tanggal**, kartu statistik, grafik, kalender, dan daftar tenggat. **Nunito** dipakai untuk judul dan angka, sedangkan **Nunito Sans** untuk teks antarmuka. Ikon digambar langsung dengan Java2D supaya tidak berubah menjadi kotak seperti glyph emoji yang tidak tersedia. Navigasi memakai `CardLayout`, bukan tab.
 
 ## Teknologi
 
@@ -147,16 +145,3 @@ mvn test
 ```
 
 Unit test mencakup perhitungan sisa uang, total biaya tugas aktif, deteksi tugas mendesak, rekap biaya per tugas, dan pengelompokan pengeluaran per kategori.
-
-## Bahan yang dikumpulkan
-
-- Tautan repositori GitHub: https://github.com/livingdesease/dompet-deadline
-- Tautan halaman Releases: _diisi setelah JAR diunggah_
-- Fitur bonus: tema FlatLaf dan pengurutan tabel
-
-## Catatan pengumpulan
-
-- Repositori bersifat publik dan dikerjakan mandiri.
-- Jangan mengunggah berkas database pribadi; sudah ada di `.gitignore`.
-- Riwayat commit minimal 10 commit yang tersebar selama pengerjaan.
-- JAR executable diunggah di halaman Releases, bukan hanya di repo.
