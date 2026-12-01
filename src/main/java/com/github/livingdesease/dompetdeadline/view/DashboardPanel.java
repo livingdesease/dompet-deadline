@@ -40,36 +40,36 @@ public class DashboardPanel extends JPanel implements Refreshable {
     public DashboardPanel(AppContext context) {
         this.context = context;
         setLayout(new BorderLayout());
-        setBackground(PaletImut.KRIM);
-        grafik.setBackground(PaletImut.KARTU);
+        setBackground(PaletImut.latar());
+        grafik.setBackground(PaletImut.permukaan());
 
         JPanel konten = new JPanel(new BorderLayout(14, 14));
-        konten.setBackground(PaletImut.KRIM);
+        konten.setBackground(PaletImut.latar());
         konten.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
 
         JPanel kartu = new JPanel(new GridLayout(1, 3, 14, 14));
         kartu.setOpaque(false);
-        kartu.add(kartuRingkasan("Sisa uang bulan ini", sisaLabel, PaletImut.BIRU_DEBU));
-        kartu.add(kartuRingkasan("Total biaya tugas aktif", biayaLabel, PaletImut.ZAITUN));
-        kartu.add(kartuRingkasan("Tugas mendesak", mendesakLabel, PaletImut.HIJAU_MUDA));
+        kartu.add(kartuRingkasan("Sisa uang bulan ini", sisaLabel, PaletImut.aksen()));
+        kartu.add(kartuRingkasan("Total biaya tugas aktif", biayaLabel, PaletImut.aksenTua()));
+        kartu.add(kartuRingkasan("Tugas mendesak", mendesakLabel, PaletImut.aksenLunak()));
         konten.add(kartu, BorderLayout.NORTH);
 
         JPanel sisiKiri = new KartuPanel();
         sisiKiri.setLayout(new BorderLayout(8, 8));
-        sisiKiri.add(judulBagian("Pengeluaran per kategori", PaletImut.BIRU_DEBU),
+        sisiKiri.add(judulBagian("Pengeluaran per kategori", PaletImut.aksen()),
                 BorderLayout.NORTH);
         sisiKiri.add(grafik, BorderLayout.CENTER);
         sisiKiri.add(kalender, BorderLayout.SOUTH);
 
         JPanel sisiKanan = new KartuPanel();
         sisiKanan.setLayout(new BorderLayout(8, 8));
-        sisiKanan.add(judulBagian("Tenggat terdekat", PaletImut.ZAITUN), BorderLayout.NORTH);
+        sisiKanan.add(judulBagian("Tenggat terdekat", PaletImut.aksenTua()), BorderLayout.NORTH);
         JScrollPane daftarScroll = new JScrollPane(tenggatList);
         daftarScroll.setBorder(BorderFactory.createEmptyBorder());
         daftarScroll.getViewport().setOpaque(false);
         sisiKanan.add(daftarScroll, BorderLayout.CENTER);
         JLabel catatan = new JLabel("Tugas dengan tenggat kurang dari 24 jam mendapat pengingat");
-        catatan.setForeground(PaletImut.TEKS_SEKUNDER);
+        catatan.setForeground(PaletImut.sekunder());
         catatan.setFont(FontImut.teks(11f));
         sisiKanan.add(catatan, BorderLayout.SOUTH);
 
@@ -81,7 +81,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
 
         JScrollPane halaman = new JScrollPane(konten);
         halaman.setBorder(null);
-        halaman.getViewport().setBackground(PaletImut.KRIM);
+        halaman.getViewport().setBackground(PaletImut.latar());
         add(halaman, BorderLayout.CENTER);
 
         refresh();
@@ -133,10 +133,10 @@ public class DashboardPanel extends JPanel implements Refreshable {
         JLabel labelJudul = new JLabel(judul, SwingConstants.CENTER);
         labelJudul.setIcon(new TitikIcon(aksen, 9));
         labelJudul.setIconTextGap(9);
-        labelJudul.setForeground(PaletImut.TEKS_SEKUNDER);
+        labelJudul.setForeground(PaletImut.sekunder());
         labelJudul.setFont(FontImut.teksTebal(12f));
 
-        nilai.setForeground(PaletImut.UNGU_MALAM);
+        nilai.setForeground(PaletImut.teks());
         nilai.setFont(FontImut.judul(21f));
 
         panel.add(labelJudul, BorderLayout.NORTH);

@@ -24,6 +24,7 @@ public class CategoryBarChart extends JPanel {
         setPreferredSize(new Dimension(520, 260));
         setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
         setFont(FontImut.teks(12f));
+        setForeground(PaletImut.teks());
     }
 
     public void setData(Map<String, Long> data) {
@@ -42,7 +43,7 @@ public class CategoryBarChart extends JPanel {
             if (data.isEmpty()) {
                 String pesan = "Belum ada pengeluaran bulan ini";
                 int x = (getWidth() - metrik.stringWidth(pesan)) / 2;
-                g2.setColor(PaletImut.TEKS_SEKUNDER);
+                g2.setColor(PaletImut.sekunder());
                 g2.drawString(pesan, Math.max(4, x), getHeight() / 2);
                 return;
             }
@@ -80,7 +81,7 @@ public class CategoryBarChart extends JPanel {
                 g2.setColor(getForeground());
                 g2.drawString(nama, 6, dasarTeks);
 
-                g2.setColor(PaletImut.LACAK);
+                g2.setColor(PaletImut.garis());
                 g2.fillRoundRect(kiri, posisiBatang, lebarArea, tinggiBatang, tinggiBatang, tinggiBatang);
 
                 Color warna = PaletImut.warnaBatang(indeks++);

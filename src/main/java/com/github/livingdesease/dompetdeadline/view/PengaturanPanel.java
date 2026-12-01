@@ -1,5 +1,6 @@
 package com.github.livingdesease.dompetdeadline.view;
 
+import com.github.livingdesease.dompetdeadline.MainWindow;
 import com.github.livingdesease.dompetdeadline.repository.DatabaseConnection;
 import com.github.livingdesease.dompetdeadline.service.AppContext;
 import com.github.livingdesease.dompetdeadline.service.PaletImut;
@@ -35,7 +36,7 @@ public class PengaturanPanel extends JPanel implements Refreshable {
     public PengaturanPanel(AppContext context) {
         this.context = context;
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        setBackground(PaletImut.KRIM);
+        setBackground(PaletImut.latar());
         setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
 
         JPanel tema = new KartuPanel();
@@ -101,7 +102,16 @@ public class PengaturanPanel extends JPanel implements Refreshable {
         try {
             ThemeManager.terapkan(tema);
             Window window = SwingUtilities.getWindowAncestor(this);
-            if (window != null) {
+            if (window instanceof MainWindow) {
+                // Warna komponen custom diambil saat konstruksi, jadi jendela dibuat ulang
+                // supaya seluruh palet ikut berganti, bukan hanya LookAndFeel-nya.
+                String halaman = ((MainWindow) window).halamanAktif();
+                window.dispose();
+                MainWindow baru = new MainWindow();
+                baru.tampilkan(halaman);
+                baru.setVisible(true);
+                SwingUtilities.invokeLater(baru::refreshAll);
+            } else if (window != null) {
                 SwingUtilities.updateComponentTreeUI(window);
             }
         } catch (Exception e) {

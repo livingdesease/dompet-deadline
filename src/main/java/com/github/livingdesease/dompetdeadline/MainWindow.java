@@ -38,13 +38,14 @@ public class MainWindow extends JFrame {
     private final SidebarPanel sidebar;
     private final JLabel status = new JLabel("Siap");
     private final List<Refreshable> panels = new ArrayList<>();
+    private String halamanAktif = "dashboard";
 
     public MainWindow() {
         super("Dompet Deadline");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1200, 780);
         setLocationRelativeTo(null);
-        getContentPane().setBackground(PaletImut.KRIM);
+        getContentPane().setBackground(PaletImut.latar());
 
         DashboardPanel dashboard = new DashboardPanel(context);
         TransaksiPanel transaksi = new TransaksiPanel(context);
@@ -58,7 +59,7 @@ public class MainWindow extends JFrame {
         panels.add(kategori);
         panels.add(pengaturan);
 
-        areaKonten.setBackground(PaletImut.KRIM);
+        areaKonten.setBackground(PaletImut.latar());
         areaKonten.add(dashboard, "dashboard");
         areaKonten.add(transaksi, "transaksi");
         areaKonten.add(tugas, "tugas");
@@ -66,22 +67,22 @@ public class MainWindow extends JFrame {
         areaKonten.add(pengaturan, "pengaturan");
 
         sidebar = new SidebarPanel(kunci -> {
-            kartuLayout.show(areaKonten, kunci);
-            status.setText("Halaman: " + kunci);
+            tampilkan(kunci);
         }, this::dispose);
 
         JPanel utama = new JPanel(new BorderLayout());
-        utama.setBackground(PaletImut.KRIM);
+        utama.setBackground(PaletImut.latar());
         utama.add(header, BorderLayout.NORTH);
         utama.add(areaKonten, BorderLayout.CENTER);
 
         JPanel panelStatus = new JPanel(new BorderLayout());
-        panelStatus.setBackground(PaletImut.KRIM);
+        panelStatus.setBackground(PaletImut.latar());
         panelStatus.setBorder(javax.swing.BorderFactory.createEmptyBorder(2, 14, 8, 14));
         JPanel kiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         kiri.setOpaque(false);
         kiri.add(status);
-        TombolBulat tentang = new TombolBulat("Tentang aplikasi", PaletImut.KRIM, PaletImut.NAVY);
+        TombolBulat tentang = new TombolBulat("Tentang aplikasi",
+                PaletImut.permukaan(), PaletImut.teks());
         tentang.addActionListener(e -> JOptionPane.showMessageDialog(this,
                 "Dompet Deadline 1.0.0\n\n"
                         + "Aplikasi desktop untuk mengelola keuangan dan tenggat tugas kuliah.\n"
@@ -95,6 +96,19 @@ public class MainWindow extends JFrame {
         add(panelStatus, BorderLayout.SOUTH);
 
         new DeadlineNotifier(context, this).start();
+    }
+
+    /** Halaman yang sedang ditampilkan, dipakai saat jendela dibuat ulang. */
+    public String halamanAktif() {
+        return halamanAktif;
+    }
+
+    /** Tampilkan satu halaman dan sinkronkan status sidebar. */
+    public void tampilkan(String kunci) {
+        halamanAktif = kunci;
+        kartuLayout.show(areaKonten, kunci);
+        sidebar.pilih(kunci);
+        status.setText("Halaman: " + kunci);
     }
 
     /** Dipanggil setelah jendela tampil dan setelah perubahan data. */

@@ -14,6 +14,8 @@ import java.awt.RenderingHints;
 import java.awt.SystemTray;
 import java.awt.TrayIcon;
 import java.awt.Window;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -43,6 +45,24 @@ public class DeadlineNotifier {
         timer.setInitialDelay(3000);
         timer.setCoalesce(true);
         timer.start();
+        owner.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                stop();
+            }
+        });
+    }
+
+    /** Hentikan timer dan hapus ikon tray saat jendela ditutup/dibuat ulang. */
+    private void stop() {
+        if (timer != null) {
+            timer.stop();
+            timer = null;
+        }
+        if (trayIcon != null && SystemTray.isSupported()) {
+            SystemTray.getSystemTray().remove(trayIcon);
+            trayIcon = null;
+        }
     }
 
     private void periksa() {
@@ -93,9 +113,9 @@ public class DeadlineNotifier {
         Graphics2D g = gambar.createGraphics();
         try {
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setColor(PaletImut.ZAITUN);
+            g.setColor(PaletImut.aksen());
             g.fillRoundRect(0, 0, 20, 20, 7, 7);
-            g.setColor(PaletImut.KRIM);
+            g.setColor(PaletImut.teksAtasAksen());
             g.setFont(FontImut.judul(14f));
             g.drawString("!", 8, 15);
         } finally {

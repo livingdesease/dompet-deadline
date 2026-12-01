@@ -32,14 +32,16 @@ public class KategoriPanel extends JPanel implements Refreshable {
     private final JTable tabel = new JTable(model);
     private final JPanel kartu = new JPanel(new CardLayout());
     private final TombolBulat ubahButton = new TombolBulat("Ubah");
-    private final TombolBulat hapusButton = new TombolBulat("Hapus", PaletImut.KRIM, PaletImut.NAVY);
+    private final TombolBulat hapusButton = new TombolBulat("Hapus",
+            PaletImut.permukaan(), PaletImut.teks());
 
     public KategoriPanel(AppContext context) {
         this.context = context;
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        TombolBulat tambahButton = new TombolBulat("Tambah", PaletImut.ZAITUN, PaletImut.KRIM);
+        TombolBulat tambahButton = new TombolBulat("Tambah",
+                PaletImut.aksen(), PaletImut.teksAtasAksen());
         tambahButton.addActionListener(e -> bukaDialog(null));
         ubahButton.addActionListener(e -> {
             Kategori item = pilihan();

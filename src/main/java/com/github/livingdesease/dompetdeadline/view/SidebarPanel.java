@@ -23,11 +23,6 @@ public class SidebarPanel extends JPanel {
     private static final String[] MENU = {
             "Dashboard", "Transaksi", "Tugas", "Kategori", "Pengaturan"
     };
-    private static final java.awt.Color[] WARNA_MENU = {
-            PaletImut.UNGU_MUDA, PaletImut.UNGU, PaletImut.UNGU_TUA,
-            PaletImut.UNGU_MUDA, PaletImut.ABU_UNGU
-    };
-
     private final Map<String, TombolBulat> tombolMenu = new LinkedHashMap<>();
     private final Consumer<String> padaNavigasi;
 
@@ -35,7 +30,7 @@ public class SidebarPanel extends JPanel {
         this.padaNavigasi = padaNavigasi;
 
         setLayout(new BorderLayout(8, 8));
-        setBackground(PaletImut.HITAM_UNGU);
+        setBackground(PaletImut.sidebar());
         setPreferredSize(new Dimension(214, 0));
         setBorder(BorderFactory.createEmptyBorder(22, 12, 16, 12));
 
@@ -43,10 +38,10 @@ public class SidebarPanel extends JPanel {
         logo.setLayout(new BoxLayout(logo, BoxLayout.Y_AXIS));
         logo.setOpaque(false);
         JLabel nama = new JLabel("dompet deadline");
-        nama.setForeground(PaletImut.LAVENDER);
+        nama.setForeground(PaletImut.teks());
         nama.setFont(FontImut.judul(19f));
         JLabel tagline = new JLabel("uang & tenggat, satu tempat");
-        tagline.setForeground(PaletImut.UNGU);
+        tagline.setForeground(PaletImut.aksen());
         tagline.setFont(FontImut.teks(10f));
         logo.add(nama);
         logo.add(Box.createVerticalStrut(4));
@@ -59,8 +54,8 @@ public class SidebarPanel extends JPanel {
         for (int i = 0; i < KUNCI.length; i++) {
             String kunci = KUNCI[i];
             TombolBulat tombol = new TombolBulat(MENU[i],
-                    PaletImut.UNGU_ARANG, PaletImut.LAVENDER);
-            tombol.setIcon(new TitikIcon(WARNA_MENU[i]));
+                    PaletImut.sidebarNonaktif(), PaletImut.teks());
+            tombol.setIcon(new TitikIcon(warnaMenu(i)));
             tombol.setIconTextGap(12);
             tombol.setHorizontalAlignment(JLabel.LEFT);
             tombol.setAlignmentX(JLabel.LEFT_ALIGNMENT);
@@ -77,10 +72,10 @@ public class SidebarPanel extends JPanel {
         bawah.setLayout(new BoxLayout(bawah, BoxLayout.Y_AXIS));
         bawah.setOpaque(false);
         JLabel jejak = new JLabel("dibuat dengan kepedulian");
-        jejak.setForeground(PaletImut.ABU_UNGU);
+        jejak.setForeground(PaletImut.sekunder());
         jejak.setFont(FontImut.teks(10f));
         TombolBulat keluar = new TombolBulat("Keluar",
-                PaletImut.UNGU_TUA, PaletImut.LAVENDER);
+                PaletImut.aksenTua(), PaletImut.teksAtasAksen());
         keluar.setAlignmentX(JLabel.LEFT_ALIGNMENT);
         keluar.addActionListener(e -> padaKeluar.run());
         bawah.add(jejak);
@@ -97,8 +92,16 @@ public class SidebarPanel extends JPanel {
     public void pilih(String kunci) {
         tombolMenu.forEach((k, tombol) -> {
             boolean aktif = k.equals(kunci);
-            tombol.setWarna(aktif ? PaletImut.UNGU_MUDA : PaletImut.UNGU_ARANG,
-                    aktif ? PaletImut.UNGU_MALAM : PaletImut.LAVENDER);
+            tombol.setWarna(aktif ? PaletImut.aksenLunak() : PaletImut.sidebarNonaktif(),
+                    aktif ? PaletImut.teksAtasAksen() : PaletImut.teks());
         });
+    }
+
+    private static java.awt.Color warnaMenu(int indeks) {
+        java.awt.Color[] pilihan = {
+                PaletImut.aksenLunak(), PaletImut.aksen(), PaletImut.aksenTua(),
+                PaletImut.aksenLunak(), PaletImut.sekunder()
+        };
+        return pilihan[indeks];
     }
 }

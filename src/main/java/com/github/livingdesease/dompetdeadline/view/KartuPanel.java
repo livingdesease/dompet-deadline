@@ -17,11 +17,11 @@ public class KartuPanel extends JPanel {
     private final int radius;
 
     public KartuPanel() {
-        this(PaletImut.KARTU);
+        this(PaletImut.permukaan());
     }
 
     public KartuPanel(Color isi) {
-        this(isi, PaletImut.GARIS_LUNAK, 22);
+        this(isi, PaletImut.garis(), 22);
     }
 
     public KartuPanel(Color isi, Color garis, int radius) {
@@ -42,7 +42,7 @@ public class KartuPanel extends JPanel {
             if (lebar <= 0 || tinggi <= 0) {
                 return;
             }
-            g2.setColor(PaletImut.BAYANG);
+            g2.setColor(PaletImut.bayang());
             g2.fillRoundRect(2, 5, lebar - 2, tinggi - 2, radius, radius);
             g2.setColor(isi);
             g2.fillRoundRect(0, 0, lebar, tinggi, radius, radius);

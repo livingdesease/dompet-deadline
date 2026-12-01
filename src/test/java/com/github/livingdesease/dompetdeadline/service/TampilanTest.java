@@ -20,6 +20,22 @@ class TampilanTest {
     }
 
     @Test
+    void paletMengikutiModeGelap() {
+        try {
+            PaletImut.terapkan(false);
+            assertEquals(PaletImut.LAVENDER, PaletImut.latar());
+            assertEquals(PaletImut.UNGU_MALAM, PaletImut.teks());
+
+            PaletImut.terapkan(true);
+            assertEquals(PaletImut.HITAM_UNGU, PaletImut.latar());
+            assertEquals(PaletImut.UNGU_ARANG, PaletImut.sidebar());
+            assertEquals(PaletImut.LAVENDER, PaletImut.teks());
+        } finally {
+            PaletImut.terapkan(false);
+        }
+    }
+
+    @Test
     void fontNunitoDanNunitoSansTersedia() {
         Font judul = FontImut.judul(18f);
         Font teks = FontImut.teks(13f);

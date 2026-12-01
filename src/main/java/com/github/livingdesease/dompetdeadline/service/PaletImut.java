@@ -36,11 +36,67 @@ public final class PaletImut {
     public static final Color BIRU_MUDA_LANJUT = UNGU;
     public static final Color TEKS_SEKUNDER = ABU_UNGU;
 
+    private static boolean modeGelap;
+
     private PaletImut() {
+    }
+
+    /** Warna semantik yang ikut berubah antara tema terang dan gelap. */
+    public static boolean gelap() {
+        return modeGelap;
+    }
+
+    public static Color latar() {
+        return modeGelap ? HITAM_UNGU : LAVENDER;
+    }
+
+    public static Color permukaan() {
+        return modeGelap ? UNGU_MALAM : LAVENDER;
+    }
+
+    public static Color sidebar() {
+        return modeGelap ? UNGU_ARANG : HITAM_UNGU;
+    }
+
+    public static Color sidebarNonaktif() {
+        return modeGelap ? UNGU_MALAM : UNGU_ARANG;
+    }
+
+    public static Color teks() {
+        return modeGelap ? LAVENDER : UNGU_MALAM;
+    }
+
+    public static Color sekunder() {
+        return ABU_UNGU;
+    }
+
+    public static Color garis() {
+        return modeGelap ? UNGU_TUA : UNGU_MUDA;
+    }
+
+    public static Color aksen() {
+        return UNGU;
+    }
+
+    public static Color aksenLunak() {
+        return modeGelap ? UNGU_TUA : UNGU_MUDA;
+    }
+
+    public static Color aksenTua() {
+        return modeGelap ? UNGU : UNGU_TUA;
+    }
+
+    public static Color teksAtasAksen() {
+        return modeGelap ? HITAM_UNGU : UNGU_MALAM;
+    }
+
+    public static Color bayang() {
+        return modeGelap ? new Color(0, 0, 0, 70) : BAYANG;
     }
 
     /** Terapkan palet dan font ke seluruh komponen Swing setelah LookAndFeel dipasang. */
     public static void terapkan(boolean gelap) {
+        modeGelap = gelap;
         FontImut.muat();
 
         UIManager.put("defaultFont", FontImut.teksUi(13f));
@@ -63,10 +119,10 @@ public final class PaletImut {
         UIManager.put("MenuItem.font", FontImut.teksUi(13f));
         UIManager.put("TitledBorder.font", FontImut.judulUi(13f));
 
-        Color latar = gelap ? HITAM_UNGU : LAVENDER;
-        Color teks = gelap ? LAVENDER : UNGU_MALAM;
-        Color panel = gelap ? UNGU_ARANG : LAVENDER;
-        Color pinggir = gelap ? UNGU_TUA : UNGU_MUDA;
+        Color latar = latar();
+        Color teks = teks();
+        Color panel = permukaan();
+        Color pinggir = garis();
 
         UIManager.put("Panel.background", latar);
         UIManager.put("Label.foreground", teks);
@@ -79,8 +135,8 @@ public final class PaletImut {
         UIManager.put("MenuItem.background", latar);
         UIManager.put("MenuItem.foreground", teks);
         UIManager.put("TitledBorder.titleColor", teks);
-        UIManager.put("Component.borderColor", GARIS_LUNAK);
-        UIManager.put("Component.focusedBorderColor", UNGU);
+        UIManager.put("Component.borderColor", garis());
+        UIManager.put("Component.focusedBorderColor", aksen());
         UIManager.put("Component.borderWidth", 1);
         UIManager.put("Button.borderWidth", 1);
         UIManager.put("Component.arc", 14);
@@ -88,11 +144,11 @@ public final class PaletImut {
         UIManager.put("TextComponent.arc", 12);
         UIManager.put("CheckBox.arc", 6);
 
-        UIManager.put("Button.background", gelap ? UNGU_TUA : UNGU);
-        UIManager.put("Button.foreground", gelap ? LAVENDER : UNGU_MALAM);
-        UIManager.put("Button.hoverBackground", gelap ? UNGU : UNGU_MUDA);
-        UIManager.put("Button.pressedBackground", gelap ? UNGU_TUA : UNGU_MUDA);
-        UIManager.put("Button.focusedBackground", gelap ? UNGU_TUA : UNGU);
+        UIManager.put("Button.background", aksen());
+        UIManager.put("Button.foreground", teksAtasAksen());
+        UIManager.put("Button.hoverBackground", aksenLunak());
+        UIManager.put("Button.pressedBackground", aksenTua());
+        UIManager.put("Button.focusedBackground", aksen());
 
         UIManager.put("TextField.background", panel);
         UIManager.put("TextField.foreground", teks);
@@ -112,33 +168,33 @@ public final class PaletImut {
         UIManager.put("Table.background", panel);
         UIManager.put("Table.foreground", teks);
         UIManager.put("Table.gridColor", pinggir);
-        UIManager.put("Table.selectionBackground", UNGU_MUDA);
-        UIManager.put("Table.selectionForeground", UNGU_MALAM);
-        UIManager.put("Table.headerBackground", UNGU);
-        UIManager.put("Table.headerForeground", UNGU_MALAM);
+        UIManager.put("Table.selectionBackground", aksenLunak());
+        UIManager.put("Table.selectionForeground", teksAtasAksen());
+        UIManager.put("Table.headerBackground", aksen());
+        UIManager.put("Table.headerForeground", teksAtasAksen());
 
         UIManager.put("List.background", panel);
         UIManager.put("List.foreground", teks);
-        UIManager.put("List.selectionBackground", UNGU_MUDA);
-        UIManager.put("List.selectionForeground", UNGU_MALAM);
+        UIManager.put("List.selectionBackground", aksenLunak());
+        UIManager.put("List.selectionForeground", teksAtasAksen());
 
         UIManager.put("TabbedPane.background", latar);
         UIManager.put("TabbedPane.foreground", teks);
-        UIManager.put("TabbedPane.selectedBackground", UNGU_MUDA);
-        UIManager.put("TabbedPane.selectedForeground", UNGU_MALAM);
+        UIManager.put("TabbedPane.selectedBackground", aksenLunak());
+        UIManager.put("TabbedPane.selectedForeground", teksAtasAksen());
         UIManager.put("TabbedPane.contentAreaColor", latar);
-        UIManager.put("TabbedPane.underlineColor", UNGU_TUA);
+        UIManager.put("TabbedPane.underlineColor", aksenTua());
         UIManager.put("TabbedPane.tabAreaBackground", latar);
 
         UIManager.put("OptionPane.background", latar);
         UIManager.put("OptionPane.messageForeground", teks);
-        UIManager.put("ProgressBar.foreground", UNGU_TUA);
+        UIManager.put("ProgressBar.foreground", aksenTua());
     }
 
     /** Border lembut untuk komponen yang tidak memakai {@code KartuPanel}. */
     public static javax.swing.border.Border kartu() {
         return BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(GARIS_LUNAK, 1, true),
+                BorderFactory.createLineBorder(garis(), 1, true),
                 BorderFactory.createEmptyBorder(16, 16, 16, 16));
     }
 
@@ -152,14 +208,16 @@ public final class PaletImut {
     /** Label judul bagian yang tebal tetapi tetap kecil. */
     public static JLabel judulBagian(String teks) {
         JLabel label = new JLabel(teks);
-        label.setForeground(UNGU_MALAM);
+        label.setForeground(teks());
         label.setFont(FontImut.judul(15f));
         return label;
     }
 
     /** Warna batang grafik yang saling melengkapi dari palet referensi. */
     public static Color warnaBatang(int indeks) {
-        Color[] pilihan = {UNGU, UNGU_TUA, UNGU_MUDA, ABU_UNGU, UNGU_MALAM};
+        Color[] pilihan = modeGelap
+                ? new Color[]{UNGU, UNGU_MUDA, UNGU_TUA, ABU_UNGU, LAVENDER}
+                : new Color[]{UNGU, UNGU_TUA, UNGU_MUDA, ABU_UNGU, UNGU_MALAM};
         return pilihan[Math.floorMod(indeks, pilihan.length)];
     }
 }

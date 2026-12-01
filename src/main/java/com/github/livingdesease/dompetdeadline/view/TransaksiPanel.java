@@ -37,16 +37,20 @@ public class TransaksiPanel extends JPanel implements Refreshable {
     private final JTable tabel = new JTable(model);
     private final JPanel kartu = new JPanel(new CardLayout());
     private final TombolBulat ubahButton = new TombolBulat("Ubah");
-    private final TombolBulat hapusButton = new TombolBulat("Hapus", PaletImut.KRIM, PaletImut.NAVY);
+    private final TombolBulat hapusButton = new TombolBulat("Hapus",
+            PaletImut.permukaan(), PaletImut.teks());
 
     public TransaksiPanel(AppContext context) {
         this.context = context;
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        TombolBulat tambahButton = new TombolBulat("Tambah", PaletImut.ZAITUN, PaletImut.KRIM);
-        TombolBulat imporButton = new TombolBulat("Impor CSV", PaletImut.KRIM, PaletImut.NAVY);
-        TombolBulat eksporButton = new TombolBulat("Ekspor CSV", PaletImut.KRIM, PaletImut.NAVY);
+        TombolBulat tambahButton = new TombolBulat("Tambah",
+                PaletImut.aksen(), PaletImut.teksAtasAksen());
+        TombolBulat imporButton = new TombolBulat("Impor CSV",
+                PaletImut.permukaan(), PaletImut.teks());
+        TombolBulat eksporButton = new TombolBulat("Ekspor CSV",
+                PaletImut.permukaan(), PaletImut.teks());
         tambahButton.addActionListener(e -> bukaDialog(null));
         imporButton.addActionListener(e -> impor());
         ubahButton.addActionListener(e -> {

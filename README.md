@@ -42,6 +42,10 @@ Mahasiswa sering kehabisan dua hal sekaligus di akhir bulan: uang dan waktu. Cat
 
 Strukturnya mengikuti dashboard referensi: **sidebar navigasi kiri**, **header sapaan dengan tanggal**, kartu statistik, grafik, kalender, dan daftar tenggat. **Nunito** dipakai untuk judul dan angka, sedangkan **Nunito Sans** untuk teks antarmuka. Ikon digambar langsung dengan Java2D supaya tidak berubah menjadi kotak seperti glyph emoji yang tidak tersedia. Navigasi memakai `CardLayout`, bukan tab.
 
+Mode gelap memakai palet yang sama tetapi dipetakan ulang: latar `#100D1A`, sidebar `#272039`, kartu `#1B1628`, teks `#F4F0FA`, dan aksen ungu tetap dipertahankan. Saat tema diganti dari **Pengaturan**, jendela dibuat ulang supaya warna komponen custom ikut berubah—bukan hanya `LookAndFeel`-nya.
+
+![Tampilan mode gelap](docs/tampilan-gelap.png)
+
 ## Teknologi
 
 - Java JDK 17

@@ -18,7 +18,7 @@ public class TombolBulat extends JButton {
     private Color hover;
 
     public TombolBulat(String label) {
-        this(label, PaletImut.UNGU, PaletImut.UNGU_MALAM);
+        this(label, PaletImut.aksen(), PaletImut.teksAtasAksen());
     }
 
     public TombolBulat(String label, Color dasar, Color teks) {
@@ -54,13 +54,13 @@ public class TombolBulat extends JButton {
         Graphics2D g2 = (Graphics2D) g.create();
         try {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            Color warna = !isEnabled() ? PaletImut.UNGU_MUDA
+            Color warna = !isEnabled() ? PaletImut.garis()
                     : getModel().isPressed() ? dasar.darker()
                     : getModel().isRollover() ? hover : dasar;
             g2.setColor(warna);
             int radius = Math.min(18, tinggi / 2);
             g2.fillRoundRect(0, 0, lebar, tinggi, radius, radius);
-            setForeground(!isEnabled() ? PaletImut.ABU_UNGU : teks);
+            setForeground(!isEnabled() ? PaletImut.sekunder() : teks);
         } finally {
             g2.dispose();
         }

@@ -55,7 +55,7 @@ public class KalenderPanel extends JPanel {
 
         for (String namaHari : HARI) {
             JLabel label = new JLabel(namaHari, JLabel.CENTER);
-            label.setForeground(PaletImut.ABU_UNGU);
+            label.setForeground(PaletImut.sekunder());
             label.setFont(FontImut.teksTebal(10f));
             grid.add(label);
         }
@@ -80,10 +80,11 @@ public class KalenderPanel extends JPanel {
             boolean adaTenggat = tenggat.contains(tanggal);
             JLabel label = new JLabel(String.valueOf(hari), JLabel.CENTER);
             label.setOpaque(true);
-            label.setBackground(hariIniSekarang ? PaletImut.UNGU_TUA
-                    : adaTenggat ? PaletImut.UNGU_MUDA : PaletImut.LAVENDER);
-            label.setForeground(hariIniSekarang ? PaletImut.LAVENDER : PaletImut.UNGU_MALAM);
-            label.setBorder(BorderFactory.createLineBorder(PaletImut.UNGU_MUDA, 1, true));
+            label.setBackground(hariIniSekarang ? PaletImut.aksen()
+                    : adaTenggat ? PaletImut.aksenLunak() : PaletImut.permukaan());
+            label.setForeground(hariIniSekarang || adaTenggat
+                    ? PaletImut.teksAtasAksen() : PaletImut.teks());
+            label.setBorder(BorderFactory.createLineBorder(PaletImut.garis(), 1, true));
             label.setFont(hariIniSekarang || adaTenggat
                     ? FontImut.teksTebal(11f) : FontImut.teks(11f));
             grid.add(label);
