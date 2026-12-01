@@ -23,7 +23,7 @@ Mahasiswa sering kehabisan dua hal sekaligus di akhir bulan: uang dan waktu. Cat
 
 - **Transaksi**: tambah, ubah, hapus pemasukan/pengeluaran; tabel bisa diurutkan; transaksi bisa dihubungkan ke tugas.
 - **Tugas**: judul, mata kuliah, tenggat, prioritas, status selesai; tabel menampilkan total biaya per tugas.
-- **Dashboard**: sisa uang bulan berjalan, 3 tenggat terdekat, total biaya tugas aktif, grafik batang pengeluaran per kategori, dan kalender bulanan dengan penanda tenggat.
+- **Dashboard**: sisa uang bulan berjalan, 3 tenggat terdekat, total biaya tugas aktif, grafik batang pengeluaran per kategori dengan pemilih bulan dan sumbu nilai, serta kalender bulanan dengan penanda tenggat.
 - **Pengingat tenggat**: `Timer` mengecek tugas tiap menit; notifikasi `SystemTray` dengan fallback dialog; tidak muncul berulang untuk tugas yang sama.
 - **Penyimpanan data**: SQLite lewat JDBC, file database disimpan di `~/.dompet-deadline/`.
 - **Ekspor CSV**: ekspor seluruh transaksi lewat dialog pilih lokasi simpan.
@@ -32,11 +32,11 @@ Mahasiswa sering kehabisan dua hal sekaligus di akhir bulan: uang dan waktu. Cat
 
 - Tema terang dan gelap memakai **FlatLaf**, pilihan tersimpan di `Preferences`.
 - Impor CSV dari aplikasi ini; baris yang sudah ada otomatis dilewati.
-- Tabel menggunakan `RowSorter` bawaan Swing untuk pengurutan dan filter cepat.
+- Tabel menggunakan `RowSorter` bawaan Swing untuk pengurutan.
 
 ### Fitur bonus yang belum dikerjakan
 
-- Anggaran bulanan per kategori dan build Gradle.
+- Pencarian/filter teks pada tabel, anggaran bulanan per kategori, dan build Gradle.
 
 ## Gaya tampilan
 

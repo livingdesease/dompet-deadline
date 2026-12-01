@@ -7,7 +7,9 @@ import com.github.livingdesease.dompetdeadline.service.FontImut;
 import com.github.livingdesease.dompetdeadline.service.PaletImut;
 
 import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
@@ -16,17 +18,22 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /** Ringkasan keuangan, kalender, grafik, dan tenggat dengan kartu lembut. */
 public class DashboardPanel extends JPanel implements Refreshable {
 
     private static final DateTimeFormatter FORMAT_TENGGAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private static final DateTimeFormatter FORMAT_BULAN =
+            DateTimeFormatter.ofPattern("MMM yyyy", new Locale("id", "ID"));
 
     private final AppContext context;
     private final JLabel sisaLabel = new JLabel("-", SwingConstants.CENTER);
@@ -34,14 +41,17 @@ public class DashboardPanel extends JPanel implements Refreshable {
     private final JLabel mendesakLabel = new JLabel("-", SwingConstants.CENTER);
     private final CategoryBarChart grafik = new CategoryBarChart(Map.of());
     private final KalenderPanel kalender = new KalenderPanel();
+    private final JComboBox<YearMonth> pilihBulan = new JComboBox<>();
     private final DefaultListModel<String> daftarTenggat = new DefaultListModel<>();
     private final JList<String> tenggatList = new JList<>(daftarTenggat);
+    private long urutanGrafik;
 
     public DashboardPanel(AppContext context) {
         this.context = context;
         setLayout(new BorderLayout());
         setBackground(PaletImut.latar());
         grafik.setBackground(PaletImut.permukaan());
+        siapkanPemilihBulan();
 
         JPanel konten = new JPanel(new BorderLayout(14, 14));
         konten.setBackground(PaletImut.latar());
@@ -56,8 +66,22 @@ public class DashboardPanel extends JPanel implements Refreshable {
 
         JPanel sisiKiri = new KartuPanel();
         sisiKiri.setLayout(new BorderLayout(8, 8));
-        sisiKiri.add(judulBagian("Pengeluaran per kategori", PaletImut.aksen()),
-                BorderLayout.NORTH);
+
+        JPanel judulGrafik = new JPanel(new BorderLayout(8, 0));
+        judulGrafik.setOpaque(false);
+        judulGrafik.add(judulBagian("Pengeluaran per kategori", PaletImut.aksen()),
+                BorderLayout.WEST);
+
+        JPanel kontrolBulan = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        kontrolBulan.setOpaque(false);
+        JLabel labelBulan = new JLabel("Bulan:");
+        labelBulan.setFont(FontImut.teks(11f));
+        labelBulan.setForeground(PaletImut.sekunder());
+        kontrolBulan.add(labelBulan);
+        kontrolBulan.add(pilihBulan);
+        judulGrafik.add(kontrolBulan, BorderLayout.EAST);
+
+        sisiKiri.add(judulGrafik, BorderLayout.NORTH);
         sisiKiri.add(grafik, BorderLayout.CENTER);
         sisiKiri.add(kalender, BorderLayout.SOUTH);
 
@@ -99,7 +123,6 @@ public class DashboardPanel extends JPanel implements Refreshable {
                 ringkasan.sisa = service.sisaUangBulan(bulan);
                 ringkasan.biayaTugasAktif = service.totalBiayaTugasAktif();
                 ringkasan.jumlahMendesak = service.tugasMendesak(LocalDateTime.now()).size();
-                ringkasan.pengeluaran = service.pengeluaranPerKategori(bulan);
                 ringkasan.tenggatTerdekat = service.tigaTenggatTerdekat();
                 ringkasan.semuaTugasAktif = context.getTugasRepository().findPending();
                 hasil.nilai = ringkasan;
@@ -111,7 +134,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
             sisaLabel.setText(UiUtils.rupiah(ringkasan.sisa));
             biayaLabel.setText(UiUtils.rupiah(ringkasan.biayaTugasAktif));
             mendesakLabel.setText(String.valueOf(ringkasan.jumlahMendesak));
-            grafik.setData(ringkasan.pengeluaran);
+            muatGrafik(bulanTerpilih());
             kalender.setData(ringkasan.semuaTugasAktif);
             daftarTenggat.clear();
             if (ringkasan.tenggatTerdekat.isEmpty()) {
@@ -122,6 +145,54 @@ public class DashboardPanel extends JPanel implements Refreshable {
                             ? "-" : tugas.getTenggat().format(FORMAT_TENGGAT);
                     daftarTenggat.addElement(tugas.getJudul() + " — " + tenggat);
                 }
+            }
+        });
+    }
+
+    private void siapkanPemilihBulan() {
+        for (int i = 11; i >= 0; i--) {
+            pilihBulan.addItem(YearMonth.now().minusMonths(i));
+        }
+        pilihBulan.setSelectedItem(YearMonth.now());
+        pilihBulan.setFont(FontImut.teks(11f));
+        pilihBulan.setBackground(PaletImut.permukaan());
+        pilihBulan.setForeground(PaletImut.teks());
+        pilihBulan.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                                                          boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                if (value instanceof YearMonth bulan) {
+                    setText(bulan.format(FORMAT_BULAN));
+                }
+                return this;
+            }
+        });
+        pilihBulan.addActionListener(event -> muatGrafik(bulanTerpilih()));
+    }
+
+    private YearMonth bulanTerpilih() {
+        YearMonth bulan = (YearMonth) pilihBulan.getSelectedItem();
+        return bulan == null ? YearMonth.now() : bulan;
+    }
+
+    /** Memuat ulang grafik sesuai bulan yang dipilih tanpa mengubah kartu ringkasan. */
+    private void muatGrafik(YearMonth bulan) {
+        if (bulan == null) {
+            return;
+        }
+        long urutan = ++urutanGrafik;
+        Holder<Map<String, Long>> hasil = new Holder<>();
+        SwingWorker<Void, Void> worker = new SwingWorker<>() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                hasil.nilai = context.getDompetService().pengeluaranPerKategori(bulan);
+                return null;
+            }
+        };
+        UiUtils.jalankan(this, worker, "memuat grafik", () -> {
+            if (urutan == urutanGrafik) {
+                grafik.setData(hasil.nilai);
             }
         });
     }
@@ -155,7 +226,6 @@ public class DashboardPanel extends JPanel implements Refreshable {
         private long sisa;
         private long biayaTugasAktif;
         private int jumlahMendesak;
-        private Map<String, Long> pengeluaran = Map.of();
         private List<Tugas> tenggatTerdekat = List.of();
         private List<Tugas> semuaTugasAktif = List.of();
     }
