@@ -1,5 +1,8 @@
 package com.github.livingdesease.dompetdeadline.view;
 
+import com.github.livingdesease.dompetdeadline.service.FontImut;
+import com.github.livingdesease.dompetdeadline.service.PaletImut;
+
 import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 import java.awt.Color;
@@ -11,10 +14,8 @@ import java.awt.RenderingHints;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Grafik batang horizontal sederhana untuk pengeluaran per kategori. */
+/** Grafik batang horizontal sederhana dengan palet imut dan batang membulat. */
 public class CategoryBarChart extends JPanel {
-
-    private static final Color WARNA_BATANG = new Color(54, 108, 184);
 
     private Map<String, Long> data = Map.of();
 
@@ -22,6 +23,7 @@ public class CategoryBarChart extends JPanel {
         setData(data);
         setPreferredSize(new Dimension(520, 260));
         setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        setFont(FontImut.teks(12f));
     }
 
     public void setData(Map<String, Long> data) {
@@ -40,7 +42,7 @@ public class CategoryBarChart extends JPanel {
             if (data.isEmpty()) {
                 String pesan = "Belum ada pengeluaran bulan ini";
                 int x = (getWidth() - metrik.stringWidth(pesan)) / 2;
-                g2.setColor(getForeground());
+                g2.setColor(PaletImut.TEKS_SEKUNDER);
                 g2.drawString(pesan, Math.max(4, x), getHeight() / 2);
                 return;
             }
@@ -63,6 +65,7 @@ public class CategoryBarChart extends JPanel {
             int tinggiBaris = Math.max(14, tinggiArea / data.size());
             int tinggiBatang = Math.max(7, (int) (tinggiBaris * 0.55));
             int y = atas;
+            int indeks = 0;
             for (Map.Entry<String, Long> entri : data.entrySet()) {
                 if (y + tinggiBaris > getHeight() - bawah) {
                     break;
@@ -76,10 +79,17 @@ public class CategoryBarChart extends JPanel {
 
                 g2.setColor(getForeground());
                 g2.drawString(nama, 6, dasarTeks);
-                g2.setColor(WARNA_BATANG);
-                g2.fillRect(kiri, posisiBatang, (int) panjang, tinggiBatang);
+
+                g2.setColor(PaletImut.LACAK);
+                g2.fillRoundRect(kiri, posisiBatang, lebarArea, tinggiBatang, tinggiBatang, tinggiBatang);
+
+                Color warna = PaletImut.warnaBatang(indeks++);
+                g2.setColor(warna);
+                g2.fillRoundRect(kiri, posisiBatang, (int) panjang, tinggiBatang,
+                        tinggiBatang, tinggiBatang);
+
                 g2.setColor(getForeground());
-                g2.drawString(label, kiri + (int) panjang + 6, dasarTeks);
+                g2.drawString(label, kiri + (int) panjang + 8, dasarTeks);
                 y += tinggiBaris;
             }
         } finally {

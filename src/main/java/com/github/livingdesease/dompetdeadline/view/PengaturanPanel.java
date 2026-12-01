@@ -2,9 +2,11 @@ package com.github.livingdesease.dompetdeadline.view;
 
 import com.github.livingdesease.dompetdeadline.repository.DatabaseConnection;
 import com.github.livingdesease.dompetdeadline.service.AppContext;
+import com.github.livingdesease.dompetdeadline.service.PaletImut;
 import com.github.livingdesease.dompetdeadline.service.ThemeManager;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
@@ -20,11 +22,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Pengaturan tema dan lokasi berkas database. */
+/** Pengaturan tema dan lokasi berkas database dengan kartu lembut. */
 public class PengaturanPanel extends JPanel implements Refreshable {
 
     private final AppContext context;
-    private final JRadioButton sistemButton = new JRadioButton("Ikut pengaturan sistem");
+    private final JRadioButton sistemButton = new JRadioButton("Ikut sistem");
     private final JRadioButton terangButton = new JRadioButton("Terang");
     private final JRadioButton gelapButton = new JRadioButton("Gelap");
     private final JLabel pathLabel = new JLabel();
@@ -33,11 +35,13 @@ public class PengaturanPanel extends JPanel implements Refreshable {
     public PengaturanPanel(AppContext context) {
         this.context = context;
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        setBackground(PaletImut.KRIM);
+        setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
 
-        JPanel tema = new JPanel();
+        JPanel tema = new KartuPanel();
         tema.setLayout(new BoxLayout(tema, BoxLayout.Y_AXIS));
-        tema.setBorder(BorderFactory.createTitledBorder("Tema tampilan"));
+        tema.add(PaletImut.judulBagian("Tema tampilan"));
+        tema.add(Box.createVerticalStrut(10));
         ButtonGroup grupTema = new ButtonGroup();
         grupTema.add(sistemButton);
         grupTema.add(terangButton);
@@ -47,17 +51,24 @@ public class PengaturanPanel extends JPanel implements Refreshable {
         tema.add(gelapButton);
         add(tema);
 
-        add(jarak(14));
+        add(Box.createVerticalStrut(14));
 
         Path database = DatabaseConnection.getDatabasePath();
         pathLabel.setText(database.toString());
-        JPanel databasePanel = new JPanel(new BorderLayout(6, 6));
-        databasePanel.setBorder(BorderFactory.createTitledBorder("Database"));
-        databasePanel.add(new JLabel("Lokasi berkas database:"), BorderLayout.NORTH);
-        databasePanel.add(pathLabel, BorderLayout.CENTER);
-        JButton bukaFolderButton = new JButton("Buka Folder Database");
+        JPanel databasePanel = new KartuPanel();
+        databasePanel.setLayout(new BorderLayout(8, 8));
+        databasePanel.add(PaletImut.judulBagian("Database"), BorderLayout.NORTH);
+        JPanel isi = new JPanel(new BorderLayout(8, 8));
+        isi.setOpaque(false);
+        isi.add(new JLabel("Lokasi berkas database:"), BorderLayout.NORTH);
+        isi.add(pathLabel, BorderLayout.CENTER);
+        JButton bukaFolderButton = new TombolBulat("Buka folder database");
         bukaFolderButton.addActionListener(this::bukaFolder);
-        databasePanel.add(bukaFolderButton, BorderLayout.SOUTH);
+        JPanel aksi = new JPanel();
+        aksi.setOpaque(false);
+        aksi.add(bukaFolderButton);
+        isi.add(aksi, BorderLayout.SOUTH);
+        databasePanel.add(isi, BorderLayout.CENTER);
         add(databasePanel);
 
         java.awt.event.ActionListener pendengarTema = this::terapkanTema;
@@ -116,11 +127,5 @@ public class PengaturanPanel extends JPanel implements Refreshable {
             UiUtils.error(this, "Gagal membuka folder database: " + e.getMessage(),
                     "Buka Folder Database");
         }
-    }
-
-    private JPanel jarak(int tinggi) {
-        JPanel panel = new JPanel();
-        panel.setBorder(BorderFactory.createEmptyBorder(tinggi, 0, 0, 0));
-        return panel;
     }
 }

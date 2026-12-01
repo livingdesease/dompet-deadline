@@ -2,6 +2,7 @@ package com.github.livingdesease.dompetdeadline.view;
 
 import com.github.livingdesease.dompetdeadline.model.Kategori;
 import com.github.livingdesease.dompetdeadline.service.AppContext;
+import com.github.livingdesease.dompetdeadline.service.PaletImut;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -30,15 +31,15 @@ public class KategoriPanel extends JPanel implements Refreshable {
     private final KategoriTableModel model = new KategoriTableModel(List.of());
     private final JTable tabel = new JTable(model);
     private final JPanel kartu = new JPanel(new CardLayout());
-    private final JButton ubahButton = new JButton("Ubah");
-    private final JButton hapusButton = new JButton("Hapus");
+    private final TombolBulat ubahButton = new TombolBulat("Ubah");
+    private final TombolBulat hapusButton = new TombolBulat("Hapus", PaletImut.KRIM, PaletImut.NAVY);
 
     public KategoriPanel(AppContext context) {
         this.context = context;
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        JButton tambahButton = new JButton("Tambah");
+        TombolBulat tambahButton = new TombolBulat("Tambah", PaletImut.ZAITUN, PaletImut.KRIM);
         tambahButton.addActionListener(e -> bukaDialog(null));
         ubahButton.addActionListener(e -> {
             Kategori item = pilihan();
@@ -49,6 +50,8 @@ public class KategoriPanel extends JPanel implements Refreshable {
         hapusButton.addActionListener(e -> hapus());
 
         JToolBar toolbar = new JToolBar();
+        toolbar.setFloatable(false);
+        toolbar.setOpaque(false);
         toolbar.add(tambahButton);
         toolbar.add(ubahButton);
         toolbar.add(hapusButton);

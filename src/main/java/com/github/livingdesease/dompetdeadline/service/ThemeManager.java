@@ -21,7 +21,7 @@ public final class ThemeManager {
     }
 
     public static String temaSaatIni() {
-        return PREFERENCES.get(KUNCI_TEMA, SISTEM);
+        return PREFERENCES.get(KUNCI_TEMA, TERANG);
     }
 
     public static void simpanTema(String tema) {
@@ -32,9 +32,10 @@ public final class ThemeManager {
         try {
             terapkan(temaSaatIni());
         } catch (Exception e) {
-            // Fallback ke look and feel bawaan bila tema gagal diterapkan.
+            // Fallback tetap memakai palet imut meski tema gagal diterapkan.
             try {
-                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+                UIManager.setLookAndFeel(new FlatLightLaf());
+                PaletImut.terapkan(false);
             } catch (Exception ignored) {
                 // Biarkan Swing memakai look and feel default.
             }
@@ -42,10 +43,12 @@ public final class ThemeManager {
     }
 
     public static void terapkan(String tema) throws Exception {
-        switch (tema) {
-            case TERANG -> UIManager.setLookAndFeel(new FlatLightLaf());
-            case GELAP -> UIManager.setLookAndFeel(new FlatDarkLaf());
-            default -> UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        boolean gelap = GELAP.equals(tema);
+        if (gelap) {
+            UIManager.setLookAndFeel(new FlatDarkLaf());
+        } else {
+            UIManager.setLookAndFeel(new FlatLightLaf());
         }
+        PaletImut.terapkan(gelap);
     }
 }

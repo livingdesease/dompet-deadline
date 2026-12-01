@@ -2,13 +2,13 @@ package com.github.livingdesease.dompetdeadline.view;
 
 import com.github.livingdesease.dompetdeadline.model.Tugas;
 import com.github.livingdesease.dompetdeadline.service.AppContext;
+import com.github.livingdesease.dompetdeadline.service.FontImut;
+import com.github.livingdesease.dompetdeadline.service.PaletImut;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
 import javax.swing.Timer;
 import java.awt.AWTException;
-import java.awt.Color;
-import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.SystemTray;
@@ -89,15 +89,15 @@ public class DeadlineNotifier {
     }
 
     private static BufferedImage buatGambar() {
-        BufferedImage gambar = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage gambar = new BufferedImage(20, 20, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = gambar.createGraphics();
         try {
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setColor(new Color(220, 53, 69));
-            g.fillRoundRect(0, 0, 16, 16, 5, 5);
-            g.setColor(Color.WHITE);
-            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
-            g.drawString("!", 5, 12);
+            g.setColor(PaletImut.ZAITUN);
+            g.fillRoundRect(0, 0, 20, 20, 7, 7);
+            g.setColor(PaletImut.KRIM);
+            g.setFont(FontImut.judul(14f));
+            g.drawString("!", 8, 15);
         } finally {
             g.dispose();
         }

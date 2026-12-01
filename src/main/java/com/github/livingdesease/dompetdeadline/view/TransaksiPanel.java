@@ -5,6 +5,7 @@ import com.github.livingdesease.dompetdeadline.model.Tugas;
 import com.github.livingdesease.dompetdeadline.model.Transaksi;
 import com.github.livingdesease.dompetdeadline.service.AppContext;
 import com.github.livingdesease.dompetdeadline.service.CsvExporter;
+import com.github.livingdesease.dompetdeadline.service.PaletImut;
 import com.github.livingdesease.dompetdeadline.service.CsvImporter;
 
 import javax.swing.BorderFactory;
@@ -35,17 +36,17 @@ public class TransaksiPanel extends JPanel implements Refreshable {
     private final TransaksiTableModel model = new TransaksiTableModel(List.of());
     private final JTable tabel = new JTable(model);
     private final JPanel kartu = new JPanel(new CardLayout());
-    private final JButton ubahButton = new JButton("Ubah");
-    private final JButton hapusButton = new JButton("Hapus");
+    private final TombolBulat ubahButton = new TombolBulat("Ubah");
+    private final TombolBulat hapusButton = new TombolBulat("Hapus", PaletImut.KRIM, PaletImut.NAVY);
 
     public TransaksiPanel(AppContext context) {
         this.context = context;
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        JButton tambahButton = new JButton("Tambah");
-        JButton imporButton = new JButton("Impor CSV");
-        JButton eksporButton = new JButton("Ekspor CSV");
+        TombolBulat tambahButton = new TombolBulat("Tambah", PaletImut.ZAITUN, PaletImut.KRIM);
+        TombolBulat imporButton = new TombolBulat("Impor CSV", PaletImut.KRIM, PaletImut.NAVY);
+        TombolBulat eksporButton = new TombolBulat("Ekspor CSV", PaletImut.KRIM, PaletImut.NAVY);
         tambahButton.addActionListener(e -> bukaDialog(null));
         imporButton.addActionListener(e -> impor());
         ubahButton.addActionListener(e -> {
@@ -58,6 +59,8 @@ public class TransaksiPanel extends JPanel implements Refreshable {
         eksporButton.addActionListener(e -> ekspor());
 
         JToolBar toolbar = new JToolBar();
+        toolbar.setFloatable(false);
+        toolbar.setOpaque(false);
         toolbar.add(tambahButton);
         toolbar.add(ubahButton);
         toolbar.add(hapusButton);

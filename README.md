@@ -2,7 +2,9 @@
 
 Aplikasi desktop untuk mengelola **keuangan** dan **tenggat tugas kuliah** dalam satu tempat. Setiap pengeluaran bisa dihubungkan ke tugas tertentu, sehingga biaya sebenarnya dari tiap tugas bisa dilihat dengan jelas.
 
-![Tampilan utama](docs/tampilan-utama.svg)
+![Tampilan utama](docs/tampilan-utama.png)
+
+> Ilustrasi vektor versi ringkas ada di [`docs/tampilan-utama.svg`](docs/tampilan-utama.svg).
 
 ## Masalah yang diselesaikan
 
@@ -14,7 +16,7 @@ Mahasiswa sering kehabisan dua hal sekaligus di akhir bulan: uang dan waktu. Cat
 
 - **Transaksi**: tambah, ubah, hapus pemasukan/pengeluaran; tabel bisa diurutkan; transaksi bisa dihubungkan ke tugas.
 - **Tugas**: judul, mata kuliah, tenggat, prioritas, status selesai; tabel menampilkan total biaya per tugas.
-- **Dashboard**: sisa uang bulan berjalan, 3 tenggat terdekat, total biaya tugas aktif, grafik batang pengeluaran per kategori.
+- **Dashboard**: sisa uang bulan berjalan, 3 tenggat terdekat, total biaya tugas aktif, grafik batang pengeluaran per kategori, dan kalender bulanan dengan penanda tenggat.
 - **Pengingat tenggat**: `Timer` mengecek tugas tiap menit; notifikasi `SystemTray` dengan fallback dialog; tidak muncul berulang untuk tugas yang sama.
 - **Penyimpanan data**: SQLite lewat JDBC, file database disimpan di `~/.dompet-deadline/`.
 - **Ekspor CSV**: ekspor seluruh transaksi lewat dialog pilih lokasi simpan.
@@ -28,6 +30,23 @@ Mahasiswa sering kehabisan dua hal sekaligus di akhir bulan: uang dan waktu. Cat
 ### Fitur bonus yang belum dikerjakan
 
 - Anggaran bulanan per kategori dan build Gradle.
+
+## Gaya tampilan
+
+GUI memakai gaya **minimalist imut** dengan palet ungu dari screenshot referensi:
+
+| Warna | Hex | Pemakaian |
+| --- | --- | --- |
+| Ungu hitam | `#100D1A` | Sidebar dan bayangan |
+| Ungu malam | `#1B1628` | Teks utama |
+| Ungu arang | `#272039` | Tombol sidebar nonaktif |
+| Ungu | `#9B7EDE` | Aksen dan tombol utama |
+| Ungu muda | `#C4B1F2` | Kartu aktif, garis lembut, penanda |
+| Ungu tua | `#6F5A9E` | Aksen gelap dan fokus |
+| Lavender | `#F4F0FA` | Latar dan permukaan kartu |
+| Abu ungu | `#A69BB8` | Teks sekunder |
+
+Strukturnya mengikuti dashboard referensi: **sidebar navigasi kiri**, **header sapaan dengan tanggal**, kartu statistik, grafik, kalender, dan daftar tenggat. Estetikanya mengikuti project **santuary**: kartu dengan sudut membulat besar dan bayangan lembut, bukan garis tebal. **Nunito** dipakai untuk judul dan angka, sedangkan **Nunito Sans** untuk teks antarmuka. Keduanya dibundling di `src/main/resources/fonts` bersama lisensi OFL, jadi tampilannya tetap sama tanpa perlu install font. Ikon digambar langsung dengan Java2D supaya tidak berubah menjadi kotak seperti glyph emoji yang tidak tersedia. Navigasi memakai `CardLayout`, bukan tab.
 
 ## Teknologi
 
@@ -43,10 +62,10 @@ Mahasiswa sering kehabisan dua hal sekaligus di akhir bulan: uang dan waktu. Cat
 ```text
 src/main/java/com/github/livingdesease/dompetdeadline/
 ├── Main.java                 # titik masuk
-├── MainWindow.java           # frame utama + tab + menu
+├── MainWindow.java           # frame utama + sidebar + CardLayout
 ├── model/                    # Kategori, Tugas, Transaksi, RekapTugas
 ├── repository/               # satu-satunya tempat SQL + koneksi SQLite
-├── service/                  # DompetService, AppContext, CsvExporter, ThemeManager
+├── service/                  # DompetService, AppContext, CsvExporter, CsvImporter, ThemeManager, PaletImut
 └── view/                     # panel, dialog, table model, grafik, notifier
 
 src/test/java/.../service/    # unit test logika perhitungan

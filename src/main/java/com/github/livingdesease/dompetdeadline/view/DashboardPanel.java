@@ -3,6 +3,8 @@ package com.github.livingdesease.dompetdeadline.view;
 import com.github.livingdesease.dompetdeadline.model.Tugas;
 import com.github.livingdesease.dompetdeadline.service.AppContext;
 import com.github.livingdesease.dompetdeadline.service.DompetService;
+import com.github.livingdesease.dompetdeadline.service.FontImut;
+import com.github.livingdesease.dompetdeadline.service.PaletImut;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
@@ -14,7 +16,6 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.GridLayout;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -22,7 +23,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
-/** Ringkasan keuangan, grafik pengeluaran, dan tenggat terdekat. */
+/** Ringkasan keuangan, kalender, grafik, dan tenggat dengan kartu lembut. */
 public class DashboardPanel extends JPanel implements Refreshable {
 
     private static final DateTimeFormatter FORMAT_TENGGAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -32,33 +33,56 @@ public class DashboardPanel extends JPanel implements Refreshable {
     private final JLabel biayaLabel = new JLabel("-", SwingConstants.CENTER);
     private final JLabel mendesakLabel = new JLabel("-", SwingConstants.CENTER);
     private final CategoryBarChart grafik = new CategoryBarChart(Map.of());
+    private final KalenderPanel kalender = new KalenderPanel();
     private final DefaultListModel<String> daftarTenggat = new DefaultListModel<>();
     private final JList<String> tenggatList = new JList<>(daftarTenggat);
 
     public DashboardPanel(AppContext context) {
         this.context = context;
-        setLayout(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        setLayout(new BorderLayout());
+        setBackground(PaletImut.KRIM);
+        grafik.setBackground(PaletImut.KARTU);
 
-        JPanel kartu = new JPanel(new GridLayout(1, 3, 10, 10));
-        kartu.add(kartuRingkasan("Sisa uang bulan ini", sisaLabel));
-        kartu.add(kartuRingkasan("Total biaya tugas aktif", biayaLabel));
-        kartu.add(kartuRingkasan("Jumlah tugas mendesak", mendesakLabel));
-        add(kartu, BorderLayout.NORTH);
+        JPanel konten = new JPanel(new BorderLayout(14, 14));
+        konten.setBackground(PaletImut.KRIM);
+        konten.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
 
-        JPanel sisiKiri = new JPanel(new BorderLayout());
-        sisiKiri.setBorder(BorderFactory.createTitledBorder("Pengeluaran per kategori (bulan ini)"));
+        JPanel kartu = new JPanel(new GridLayout(1, 3, 14, 14));
+        kartu.setOpaque(false);
+        kartu.add(kartuRingkasan("Sisa uang bulan ini", sisaLabel, PaletImut.BIRU_DEBU));
+        kartu.add(kartuRingkasan("Total biaya tugas aktif", biayaLabel, PaletImut.ZAITUN));
+        kartu.add(kartuRingkasan("Tugas mendesak", mendesakLabel, PaletImut.HIJAU_MUDA));
+        konten.add(kartu, BorderLayout.NORTH);
+
+        JPanel sisiKiri = new KartuPanel();
+        sisiKiri.setLayout(new BorderLayout(8, 8));
+        sisiKiri.add(judulBagian("Pengeluaran per kategori", PaletImut.BIRU_DEBU),
+                BorderLayout.NORTH);
         sisiKiri.add(grafik, BorderLayout.CENTER);
+        sisiKiri.add(kalender, BorderLayout.SOUTH);
 
-        JPanel sisiKanan = new JPanel(new BorderLayout(6, 6));
-        sisiKanan.setBorder(BorderFactory.createTitledBorder("Tenggat terdekat"));
-        sisiKanan.add(new JLabel("Tiga tugas dengan tenggat paling dekat:"), BorderLayout.NORTH);
-        sisiKanan.add(new JScrollPane(tenggatList), BorderLayout.CENTER);
+        JPanel sisiKanan = new KartuPanel();
+        sisiKanan.setLayout(new BorderLayout(8, 8));
+        sisiKanan.add(judulBagian("Tenggat terdekat", PaletImut.ZAITUN), BorderLayout.NORTH);
+        JScrollPane daftarScroll = new JScrollPane(tenggatList);
+        daftarScroll.setBorder(BorderFactory.createEmptyBorder());
+        daftarScroll.getViewport().setOpaque(false);
+        sisiKanan.add(daftarScroll, BorderLayout.CENTER);
+        JLabel catatan = new JLabel("Tugas dengan tenggat kurang dari 24 jam mendapat pengingat");
+        catatan.setForeground(PaletImut.TEKS_SEKUNDER);
+        catatan.setFont(FontImut.teks(11f));
+        sisiKanan.add(catatan, BorderLayout.SOUTH);
 
-        JPanel tengah = new JPanel(new GridLayout(1, 2, 10, 10));
-        tengah.add(sisiKiri);
-        tengah.add(sisiKanan);
-        add(tengah, BorderLayout.CENTER);
+        JPanel bawah = new JPanel(new GridLayout(1, 2, 14, 14));
+        bawah.setOpaque(false);
+        bawah.add(sisiKiri);
+        bawah.add(sisiKanan);
+        konten.add(bawah, BorderLayout.CENTER);
+
+        JScrollPane halaman = new JScrollPane(konten);
+        halaman.setBorder(null);
+        halaman.getViewport().setBackground(PaletImut.KRIM);
+        add(halaman, BorderLayout.CENTER);
 
         refresh();
     }
@@ -77,6 +101,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
                 ringkasan.jumlahMendesak = service.tugasMendesak(LocalDateTime.now()).size();
                 ringkasan.pengeluaran = service.pengeluaranPerKategori(bulan);
                 ringkasan.tenggatTerdekat = service.tigaTenggatTerdekat();
+                ringkasan.semuaTugasAktif = context.getTugasRepository().findPending();
                 hasil.nilai = ringkasan;
                 return null;
             }
@@ -87,6 +112,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
             biayaLabel.setText(UiUtils.rupiah(ringkasan.biayaTugasAktif));
             mendesakLabel.setText(String.valueOf(ringkasan.jumlahMendesak));
             grafik.setData(ringkasan.pengeluaran);
+            kalender.setData(ringkasan.semuaTugasAktif);
             daftarTenggat.clear();
             if (ringkasan.tenggatTerdekat.isEmpty()) {
                 daftarTenggat.addElement("Belum ada tugas yang belum selesai.");
@@ -100,17 +126,29 @@ public class DashboardPanel extends JPanel implements Refreshable {
         });
     }
 
-    private JPanel kartuRingkasan(String judul, JLabel nilai) {
-        JPanel panel = new JPanel(new BorderLayout(6, 6));
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(210, 210, 210)),
-                BorderFactory.createEmptyBorder(12, 12, 12, 12)));
+    private JPanel kartuRingkasan(String judul, JLabel nilai, Color aksen) {
+        JPanel panel = new KartuPanel();
+        panel.setLayout(new BorderLayout(8, 8));
+
         JLabel labelJudul = new JLabel(judul, SwingConstants.CENTER);
-        labelJudul.setFont(labelJudul.getFont().deriveFont(Font.BOLD, 12f));
-        nilai.setFont(nilai.getFont().deriveFont(Font.BOLD, 18f));
+        labelJudul.setIcon(new TitikIcon(aksen, 9));
+        labelJudul.setIconTextGap(9);
+        labelJudul.setForeground(PaletImut.TEKS_SEKUNDER);
+        labelJudul.setFont(FontImut.teksTebal(12f));
+
+        nilai.setForeground(PaletImut.UNGU_MALAM);
+        nilai.setFont(FontImut.judul(21f));
+
         panel.add(labelJudul, BorderLayout.NORTH);
         panel.add(nilai, BorderLayout.CENTER);
         return panel;
+    }
+
+    private JLabel judulBagian(String teks, Color aksen) {
+        JLabel label = PaletImut.judulBagian(teks);
+        label.setIcon(new TitikIcon(aksen, 9));
+        label.setIconTextGap(10);
+        return label;
     }
 
     private static class Ringkasan {
@@ -119,6 +157,7 @@ public class DashboardPanel extends JPanel implements Refreshable {
         private int jumlahMendesak;
         private Map<String, Long> pengeluaran = Map.of();
         private List<Tugas> tenggatTerdekat = List.of();
+        private List<Tugas> semuaTugasAktif = List.of();
     }
 
     private static class Holder<T> {
