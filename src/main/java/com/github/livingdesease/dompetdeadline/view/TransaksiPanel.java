@@ -5,9 +5,11 @@ import com.github.livingdesease.dompetdeadline.model.Tugas;
 import com.github.livingdesease.dompetdeadline.model.Transaksi;
 import com.github.livingdesease.dompetdeadline.service.AppContext;
 import com.github.livingdesease.dompetdeadline.service.CsvExporter;
+import com.github.livingdesease.dompetdeadline.service.CsvImporter;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -17,11 +19,13 @@ import javax.swing.JToolBar;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Window;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.nio.file.Path;
 import java.util.List;
 
 /** Panel CRUD transaksi dengan ekspor CSV dan empty state. */
@@ -40,8 +44,10 @@ public class TransaksiPanel extends JPanel implements Refreshable {
         setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
         JButton tambahButton = new JButton("Tambah");
+        JButton imporButton = new JButton("Impor CSV");
         JButton eksporButton = new JButton("Ekspor CSV");
         tambahButton.addActionListener(e -> bukaDialog(null));
+        imporButton.addActionListener(e -> impor());
         ubahButton.addActionListener(e -> {
             Transaksi item = pilihan();
             if (item != null) {
@@ -56,6 +62,7 @@ public class TransaksiPanel extends JPanel implements Refreshable {
         toolbar.add(ubahButton);
         toolbar.add(hapusButton);
         toolbar.addSeparator();
+        toolbar.add(imporButton);
         toolbar.add(eksporButton);
         add(toolbar, BorderLayout.NORTH);
 
@@ -178,6 +185,34 @@ public class TransaksiPanel extends JPanel implements Refreshable {
         };
         UiUtils.jalankan(this, worker, "menyiapkan ekspor CSV",
                 () -> CsvExporter.export(TransaksiPanel.this, hasil.nilai));
+    }
+
+    private void impor() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Pilih berkas CSV untuk diimpor");
+        chooser.setFileFilter(new FileNameExtensionFilter("Berkas CSV (*.csv)", "csv"));
+        if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        Path path = chooser.getSelectedFile().toPath();
+        Holder<Integer> hasil = new Holder<>();
+        SwingWorker<Void, Void> worker = new SwingWorker<>() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                CsvImporter importer = new CsvImporter(
+                        context.getKategoriRepository(),
+                        context.getTugasRepository(),
+                        context.getTransaksiRepository());
+                hasil.nilai = importer.importFrom(path);
+                return null;
+            }
+        };
+        UiUtils.jalankan(this, worker, "mengimpor CSV", () -> {
+            refresh();
+            UiUtils.info(this,
+                    hasil.nilai + " transaksi berhasil diimpor. Baris yang sudah ada dilewati.",
+                    "Impor CSV");
+        });
     }
 
     private void perbaruiKartu() {
